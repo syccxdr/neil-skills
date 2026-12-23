@@ -1,0 +1,4 @@
+interface:
+  display_name: "技术文章配图"
+  short_description: "将文章机制与占位描述转成低饱和扁平图解，统一风格并交付带图文章"
+  default_prompt: "请用 $technical-article-illustration 为这篇技术文章生成配图，沿用内置参考风格，并检查内容、文字和关系是否准确。"

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Engineering Ownership"
+  short_description: "Help early-career engineers own their systems"
+  default_prompt: "Use $engineering-ownership in before mode to help me understand this change before I code it."
+
+policy:
+  allow_implicit_invocation: false
