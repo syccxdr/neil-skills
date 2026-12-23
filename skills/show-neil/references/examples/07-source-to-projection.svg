@@ -1,0 +1,100 @@
+<svg viewBox="0 0 680 470" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, sans-serif">
+  <!-- 标题 -->
+  <text x="170" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">磁盘上的 JSONL（物理顺序）</text>
+  <text x="510" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">发给 LLM 的 messages（投影顺序）</text>
+  <text x="340" y="50" text-anchor="middle" font-size="11" fill="#888">buildContextEntries：一次遍历，只挑选，不修改</text>
+
+  <!-- 左侧：文件条目 -->
+  <!-- entry 0 被摘要 -->
+  <rect x="30" y="70" width="240" height="38" rx="6" fill="#f2f2f4" stroke="#d0d0d6" stroke-dasharray="4 3"/>
+  <text x="45" y="87" font-size="11" fill="#999">[0] user "帮我修 login bug"</text>
+  <text x="45" y="101" font-size="10" fill="#c0392b">被摘要，跳过</text>
+
+  <rect x="30" y="114" width="240" height="38" rx="6" fill="#f2f2f4" stroke="#d0d0d6" stroke-dasharray="4 3"/>
+  <text x="45" y="131" font-size="11" fill="#999">[1] assistant "我先读一下文件"</text>
+  <text x="45" y="145" font-size="10" fill="#c0392b">被摘要，跳过</text>
+
+  <rect x="30" y="158" width="240" height="38" rx="6" fill="#f2f2f4" stroke="#d0d0d6" stroke-dasharray="4 3"/>
+  <text x="45" y="175" font-size="11" fill="#999">[2] toolResult (5000 行内容)</text>
+  <text x="45" y="189" font-size="10" fill="#c0392b">被摘要，跳过</text>
+
+  <!-- 保留区 -->
+  <rect x="30" y="202" width="240" height="38" rx="6" fill="#e8f4f8" stroke="#5b9bd5" stroke-width="1.5"/>
+  <text x="45" y="219" font-size="11" fill="#2c5f8a">[3] assistant "bug 在 142 行"</text>
+  <text x="45" y="233" font-size="10" fill="#5b9bd5">★ firstKeptEntryId 指这里（保留区）</text>
+
+  <rect x="30" y="246" width="240" height="38" rx="6" fill="#e8f4f8" stroke="#5b9bd5" stroke-width="1.5"/>
+  <text x="45" y="263" font-size="11" fill="#2c5f8a">[4] user "好，改吧"</text>
+  <text x="45" y="277" font-size="10" fill="#5b9bd5">保留区</text>
+
+  <!-- compaction entry -->
+  <rect x="30" y="290" width="240" height="52" rx="6" fill="#f3e8f8" stroke="#8e44ad" stroke-width="2"/>
+  <text x="45" y="308" font-size="11" font-weight="bold" fill="#6c3483">[5] compaction</text>
+  <text x="45" y="322" font-size="10" fill="#8e44ad">summary="## Goal: 修login bug..."</text>
+  <text x="45" y="335" font-size="10" fill="#8e44ad">firstKeptEntryId=[3]的UUID</text>
+
+  <!-- 压缩后新对话 -->
+  <rect x="30" y="348" width="240" height="38" rx="6" fill="#eaf6ea" stroke="#5a9e5a" stroke-width="1.5"/>
+  <text x="45" y="365" font-size="11" fill="#3d6b3d">[6] user "跑一下测试"</text>
+  <text x="45" y="379" font-size="10" fill="#5a9e5a">压缩后追加的新条目</text>
+
+  <rect x="30" y="392" width="240" height="38" rx="6" fill="#eaf6ea" stroke="#5a9e5a" stroke-width="1.5"/>
+  <text x="45" y="409" font-size="11" fill="#3d6b3d">[7] assistant "测试通过"</text>
+  <text x="45" y="423" font-size="10" fill="#5a9e5a">压缩后追加的新条目</text>
+
+  <!-- 中间箭头区 -->
+  <text x="340" y="140" text-anchor="middle" font-size="10" fill="#c0392b">✗ 不选</text>
+  <text x="340" y="235" text-anchor="middle" font-size="10" fill="#5b9bd5">→ 原样保留</text>
+  <text x="340" y="316" text-anchor="middle" font-size="10" font-weight="bold" fill="#8e44ad">→ 搬到最前</text>
+  <text x="340" y="390" text-anchor="middle" font-size="10" fill="#5a9e5a">→ 原样保留</text>
+
+  <!-- 虚线大箭头 -->
+  <path d="M 280 75 L 320 75" stroke="#ccc" stroke-width="0" />
+
+  <!-- 右侧：投影结果 -->
+  <rect x="390" y="70" width="260" height="360" rx="8" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="405" y="92" font-size="11" font-weight="bold" fill="#333">messages = [</text>
+
+  <!-- summary 消息 -->
+  <rect x="400" y="100" width="240" height="72" rx="6" fill="#f3e8f8" stroke="#8e44ad" stroke-width="2"/>
+  <text x="412" y="118" font-size="11" font-weight="bold" fill="#6c3483">{ role: "compactionSummary",</text>
+  <text x="412" y="133" font-size="10" fill="#8e44ad">  summary: "## Goal: 修 login bug</text>
+  <text x="412" y="147" font-size="10" fill="#8e44ad">  ## Progress: 定位到142行..." }</text>
+  <text x="412" y="163" font-size="9" fill="#999">← entry[5] 本身变成第一条消息</text>
+
+  <!-- 保留区消息 -->
+  <rect x="400" y="180" width="240" height="34" rx="6" fill="#e8f4f8" stroke="#5b9bd5"/>
+  <text x="412" y="201" font-size="11" fill="#2c5f8a">{ assistant: "bug 在 142 行" }</text>
+
+  <rect x="400" y="222" width="240" height="34" rx="6" fill="#e8f4f8" stroke="#5b9bd5"/>
+  <text x="412" y="243" font-size="11" fill="#2c5f8a">{ user: "好，改吧" }</text>
+
+  <!-- 新对话消息 -->
+  <rect x="400" y="264" width="240" height="34" rx="6" fill="#eaf6ea" stroke="#5a9e5a"/>
+  <text x="412" y="285" font-size="11" fill="#3d6b3d">{ user: "跑一下测试" }</text>
+
+  <rect x="400" y="306" width="240" height="34" rx="6" fill="#eaf6ea" stroke="#5a9e5a"/>
+  <text x="412" y="327" font-size="11" fill="#3d6b3d">{ assistant: "测试通过" }</text>
+
+  <text x="405" y="365" font-size="11" font-weight="bold" fill="#333">]</text>
+  <text x="405" y="390" font-size="10" fill="#666">≈ 20K（摘要+保留区），替代原 150K</text>
+  <text x="405" y="406" font-size="10" fill="#666">下一次 LLM 调用就发这 5 条</text>
+
+  <!-- 连接线 -->
+  <path d="M 270 90 C 320 90, 350 130, 395 136" stroke="#c0392b" stroke-width="1.5" fill="none" stroke-dasharray="5 3" marker-end="url(#redX)"/>
+  <path d="M 270 221 L 395 197" stroke="#5b9bd5" stroke-width="1.5" fill="none"/>
+  <path d="M 270 265 L 395 239" stroke="#5b9bd5" stroke-width="1.5" fill="none"/>
+  <path d="M 270 316 C 330 316, 350 180, 395 150" stroke="#8e44ad" stroke-width="2" fill="none"/>
+  <path d="M 270 367 L 395 281" stroke="#5a9e5a" stroke-width="1.5" fill="none"/>
+  <path d="M 270 411 L 395 323" stroke="#5a9e5a" stroke-width="1.5" fill="none"/>
+
+  <defs>
+    <marker id="redX" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M 0 0 L 6 3 L 0 6" fill="none" stroke="#c0392b" stroke-width="1"/>
+    </marker>
+  </defs>
+
+  <!-- 底部注释 -->
+  <rect x="30" y="442" width="620" height="22" rx="4" fill="#fffbe8" stroke="#e6d88a"/>
+  <text x="340" y="457" text-anchor="middle" font-size="10.5" fill="#7d6a1f">注意：entry[5] 在文件里排在保留区【后面】，投影后却排在消息列表【最前面】——这就是"文件顺序 ≠ 消息顺序"</text>
+</svg>

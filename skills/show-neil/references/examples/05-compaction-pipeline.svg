@@ -1,0 +1,81 @@
+<svg viewBox="0 0 680 520" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Compaction 完整处理流程 - 6 步链路</title>
+  <desc>从触发判断到下次运行重建上下文的完整 6 步流程</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <text x="340" y="28" text-anchor="middle" font-family="var(--font-sans, sans-serif)" font-size="15" font-weight="500" fill="#2C2C2A">Compaction 完整处理流程 — 6 步链路</text>
+  <text x="340" y="48" text-anchor="middle" font-family="var(--font-sans, sans-serif)" font-size="12" fill="#5F5E5A">压缩发生在两轮对话之间（agent_end 事件后）</text>
+
+  <!-- Step 1: 触发判断 -->
+  <rect x="40" y="65" width="260" height="65" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <text x="55" y="85" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="500" fill="#2C2C2A">① 触发判断 shouldCompact</text>
+  <text x="55" y="103" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">contextTokens(185K) &gt;</text>
+  <text x="55" y="118" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">contextWindow(200K) - reserve(16K) = 183,616</text>
+
+  <!-- Step 2: 找切割点 -->
+  <rect x="40" y="145" width="260" height="65" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+  <text x="55" y="165" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="500" fill="#26215C">② 找切割点 findCutPoint</text>
+  <text x="55" y="183" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">向后遍历，累积到 keepRecent(20K)</text>
+  <text x="55" y="198" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">排除 toolResult，允许 assistant 切点</text>
+
+  <!-- Step 3: 分割消息 -->
+  <rect x="40" y="225" width="260" height="65" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+  <text x="55" y="245" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="500" fill="#26215C">③ 分割消息 prepareCompaction</text>
+  <text x="55" y="263" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">切点前 → messagesToSummarize</text>
+  <text x="55" y="278" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">切点后 → kept（保留区）</text>
+
+  <!-- Step 4: 生成摘要 -->
+  <rect x="380" y="65" width="260" height="65" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+  <text x="395" y="85" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="500" fill="#04342C">④ 生成摘要 compact</text>
+  <text x="395" y="103" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#085041">序列化 → LLM 填 6 section 模板</text>
+  <text x="395" y="118" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#085041">增量更新 + turnPrefix 合并</text>
+
+  <!-- Step 5: 存储结果 -->
+  <rect x="380" y="145" width="260" height="65" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="395" y="165" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="500" fill="#412402">⑤ 存储结果 CompactionEntry</text>
+  <text x="395" y="183" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#633806">追加到 Session Tree</text>
+  <text x="395" y="198" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#633806">含 summary + firstKeptEntryId + 文件跟踪</text>
+
+  <!-- Step 6: 重建上下文 -->
+  <rect x="380" y="225" width="260" height="65" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <text x="395" y="245" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="500" fill="#2C2C2A">⑥ 下次运行重建上下文</text>
+  <text x="395" y="263" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">buildSessionContext() 从切点重建</text>
+  <text x="395" y="278" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">CompactionSummaryMessage 替代旧消息</text>
+
+  <!-- 连接箭头 -->
+  <line x1="170" y1="130" x2="170" y2="145" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="170" y1="210" x2="170" y2="225" stroke="#534AB7" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="190" x2="380" y2="97" stroke="#534AB7" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="510" y1="130" x2="510" y2="145" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="510" y1="210" x2="510" y2="225" stroke="#854F0B" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="510" y1="290" x2="510" y2="310" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="170" y1="290" x2="170" y2="310" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 底部：压缩前后对比 -->
+  <rect x="40" y="320" width="600" height="180" rx="12" fill="#F1EFE8" stroke="#888780" stroke-width="0.5"/>
+  <text x="60" y="342" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="500" fill="#2C2C2A">压缩前后对比</text>
+
+  <!-- 压缩前 -->
+  <text x="60" y="365" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">压缩前（185,000 token）</text>
+  <rect x="60" y="372" width="260" height="28" rx="4" fill="#F09595" stroke="#A32D2D" stroke-width="0.5"/>
+  <text x="190" y="386" text-anchor="middle" dominant-baseline="central" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#501313">第1-30轮 原始消息（135K token）</text>
+  <rect x="60" y="402" width="260" height="28" rx="4" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5"/>
+  <text x="190" y="416" text-anchor="middle" dominant-baseline="central" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#173404">第31-50轮 原始消息（50K token）</text>
+
+  <!-- 箭头 -->
+  <text x="340" y="400" text-anchor="middle" font-family="var(--font-sans, sans-serif)" font-size="14" fill="#5F5E5A">→ 压缩 →</text>
+
+  <!-- 压缩后 -->
+  <text x="380" y="365" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#444441">压缩后（约 60,000 token）</text>
+  <rect x="380" y="372" width="240" height="28" rx="4" fill="#5DCAA5" stroke="#0F6E56" stroke-width="0.5"/>
+  <text x="500" y="386" text-anchor="middle" dominant-baseline="central" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#04342C">摘要（约 10K token）</text>
+  <rect x="380" y="402" width="240" height="28" rx="4" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5"/>
+  <text x="500" y="416" text-anchor="middle" dominant-baseline="central" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#173404">第31-50轮 原始消息（50K token）</text>
+
+  <text x="340" y="460" text-anchor="middle" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#5F5E5A">Agent 仍然"记得"前 30 轮做了什么——只是记忆从"原始录像"变成了"摘要笔记"</text>
+  <text x="340" y="478" text-anchor="middle" font-family="var(--font-sans, sans-serif)" font-size="11" fill="#5F5E5A">压缩是有损的，但保留了目标/约束/决策等结构化信息</text>
+</svg>

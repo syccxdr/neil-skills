@@ -1,0 +1,8 @@
+interface:
+  display_name: "Show Neil"
+  short_description: "Help users understand topics with concise visual explanations"
+  brand_color: "#2F7DE1"
+  default_prompt: "使用 $show-neil 把当前话题做成一张简洁、可验证的视觉讲解。"
+
+policy:
+  allow_implicit_invocation: false
